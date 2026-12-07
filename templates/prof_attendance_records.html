@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Records | QRollCall</title>
+
+    <!-- SHARED PROFESSOR DASHBOARD DESIGN -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_dashboard.css') }}">
+
+    <!-- PAGE-SPECIFIC DESIGN -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_attendance_records.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ url_for('prof_dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='images/qrollcall_logo.png') }}"
+                alt="QRollCall Logo"
+            >
+            <span>QRollCall<span class="logo-dot">.</span></span>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('prof_dashboard') }}"
+               class="nav-link {% if request.endpoint == 'prof_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('prof_classes') }}"
+               class="nav-link {% if request.endpoint in ['prof_classes', 'prof_create_class', 'prof_class_details'] %}active{% endif %}">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="{{ url_for('prof_start_attendance') }}"
+               class="nav-link {% if request.endpoint in ['prof_start_attendance', 'prof_qr_scanner'] %}active{% endif %}">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('prof_attendance_records') }}"
+               class="nav-link {% if request.endpoint in ['prof_attendance_records', 'prof_attendance_session_details'] %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance Records</span>
+            </a>
+
+            <a href="{{ url_for('prof_reports') }}"
+               class="nav-link {% if request.endpoint == 'prof_reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-label">ACCOUNT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('prof_profile') }}"
+                   class="nav-link {% if request.endpoint == 'prof_profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            QRollCall Professor Portal
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                >
+                    ☰
+                </button>
+
+                <div>
+                    <p class="topbar-label">PROFESSOR PORTAL</p>
+                    <h2>Attendance Records</h2>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="date-display">
+                    <span class="date-icon">▦</span>
+                    <span id="currentDate"></span>
+                </div>
+
+                <div class="topbar-avatar">
+
+                    {% if user["profile_picture"] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/profile_pictures/' ~ user['profile_picture']) }}"
+                            alt="Profile picture"
+                        >
+                    {% else %}
+                        {{ user["first_name"][0] | upper }}{{ user["last_name"][0] | upper }}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+            {% if selected_session %}
+
+                <!-- SESSION DETAILS HEADING -->
+                <section class="page-heading">
+
+                    <div>
+
+                        <a
+                            href="{{ url_for('prof_attendance_records') }}"
+                            class="back-link"
+                        >
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Back to Attendance Records
+                        </a>
+
+                        <span class="section-label">ATTENDANCE DETAILS</span>
+
+                        <h1>{{ selected_session["subject_code"] }}</h1>
+
+                        <p>
+                            {{ selected_session["subject_name"] }}
+                            · {{ selected_session["program"] }}
+                            · {{ selected_session["year_level"] }}
+                            · Section {{ selected_session["section"] }}
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                {% set present_count = attendance_records|selectattr("status", "equalto", "Present")|list|length %}
+                {% set absent_count = total_students - present_count %}
+
+
+                <!-- SESSION OVERVIEW -->
+                <section class="session-overview">
+
+                    <div class="overview-heading">
+
+                        <div>
+                            <span class="section-label">SESSION INFORMATION</span>
+                            <h2>{{ selected_session["session_name"] }}</h2>
+                        </div>
+
+                        <span class="status-badge {{ selected_session['status']|lower }}">
+                            {{ selected_session["status"]|capitalize }}
+                        </span>
+
+                    </div>
+
+                    <div class="session-info-grid">
+
+                        <div class="info-item">
+                            <span>Session Date</span>
+                            <strong>{{ selected_session["created_at"] }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Students Present</span>
+                            <strong>{{ present_count }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Students Absent</span>
+                            <strong>{{ absent_count }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Attendance Rate</span>
+                            <strong>
+                                {% if total_students > 0 %}
+                                    {{ ((present_count / total_students) * 100)|round|int }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- STUDENT ATTENDANCE -->
+                <section class="records-card">
+
+                    <div class="records-card-header">
+
+                        <div>
+                            <span class="section-label">SESSION REPORT</span>
+                            <h2>Student Attendance</h2>
+                            <p>
+                                Attendance status of all students enrolled in this class.
+                            </p>
+                        </div>
+
+                        <span class="record-count">
+                            {{ present_count }} / {{ total_students }} Present
+                        </span>
+
+                    </div>
+
+                    {% if attendance_records %}
+
+                        <div class="table-wrapper">
+
+                            <table>
+
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Student ID</th>
+                                        <th>Student Name</th>
+                                        <th>Time Recorded</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for record in attendance_records %}
+
+                                        <tr>
+
+                                            <td>{{ loop.index }}</td>
+
+                                            <td class="student-id">
+                                                {{ record["student_id"] }}
+                                            </td>
+
+                                            <td>
+                                                <strong>
+                                                    {{ record["first_name"] }}
+                                                    {{ record["middle_name"] or "" }}
+                                                    {{ record["last_name"] }}
+                                                </strong>
+                                            </td>
+
+                                            <td>
+                                                {% if record["attendance_time"] %}
+                                                    {{ record["attendance_time"] }}
+                                                {% else %}
+                                                    —
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+
+                                                {% if record["status"]|lower == "present" %}
+                                                    <span class="present-badge">Present</span>
+
+                                                {% elif record["status"]|lower == "absent" %}
+                                                    <span class="absent-badge">Absent</span>
+
+                                                {% else %}
+                                                    <span class="status-badge">
+                                                        {{ record["status"] }}
+                                                    </span>
+                                                {% endif %}
+
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty-state">
+
+                            <div class="empty-icon">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+
+                            <h3>No enrolled students found</h3>
+
+                            <p>
+                                There are currently no students enrolled in this class.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+
+            {% else %}
+
+
+                <!-- SEARCH AND FILTER -->
+                <section class="records-toolbar">
+
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            type="text"
+                            id="recordSearch"
+                            placeholder="Search subject, class, or session..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <select id="statusFilter">
+                        <option value="all">All Sessions</option>
+                        <option value="active">Ongoing</option>
+                        <option value="ended">Ended</option>
+                    </select>
+
+                    <a
+                        href="{{ url_for('prof_start_attendance') }}"
+                        class="primary-button"
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                        Start Attendance
+                    </a>
+
+                </section>
+
+
+                <!-- ATTENDANCE SESSION LIST -->
+                <section class="records-card">
+
+                    <div class="records-card-header">
+
+                        <div>
+                            <span class="section-label">ATTENDANCE HISTORY</span>
+                            <h2>All Sessions</h2>
+                            <p>
+                                View your recorded classroom attendance activities.
+                            </p>
+                        </div>
+
+                        <div class="records-header-actions">
+
+                            <span class="record-count">
+                                {{ sessions|length }} Sessions
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if sessions %}
+
+                        <div class="table-wrapper">
+
+                            <table id="recordsTable">
+
+                                <thead>
+                                    <tr>
+                                        <th>Class</th>
+                                        <th>Session</th>
+                                        <th>Date Created</th>
+                                        <th>Attendance</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recordsTableBody">
+
+                                    {% for item in sessions %}
+
+                                        <tr
+                                            class="record-row"
+                                            data-status="{{ item['status']|lower }}"
+                                        >
+
+                                            <td>
+                                                <strong class="subject-code">
+                                                    {{ item["subject_code"] }}
+                                                </strong>
+
+                                                <span class="subject-name">
+                                                    {{ item["subject_name"] }}
+                                                </span>
+                                            </td>
+
+                                            <td>{{ item["session_name"] }}</td>
+
+                                            <td>{{ item["created_at"] }}</td>
+
+                                            <td>
+                                                <strong>
+                                                    {{ item["present_count"] }}/{{ item["total_students"] }}
+                                                </strong>
+
+                                                <span class="attendance-percentage">
+                                                    {% if item["total_students"] > 0 %}
+                                                        {{ ((item["present_count"] / item["total_students"]) * 100)|round|int }}%
+                                                    {% else %}
+                                                        0%
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="status-badge {{ item['status']|lower }}">
+                                                    {{ item["status"]|capitalize }}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <a
+                                                    href="{{ url_for('prof_attendance_session_details', session_id=item['id']) }}"
+                                                    class="view-button"
+                                                >
+                                                    View Details
+                                                    <i class="fa-solid fa-arrow-right"></i>
+                                                </a>
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div class="no-results" id="noResults">
+                            <h3>No matching records</h3>
+                            <p>Try changing your search or status filter.</p>
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty-state">
+
+                            <div class="empty-icon">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </div>
+
+                            <h3>No attendance records yet</h3>
+
+                            <p>
+                                Your completed and ongoing attendance sessions will appear here.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            {% endif %}
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 QRollCall. Professor Portal.</p>
+                <span>Making attendance simpler.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/prof_attendance_records.js') }}"></script>
+
+</body>
+</html>

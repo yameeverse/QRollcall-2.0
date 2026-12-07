@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance | QRollCall</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_start_attendance.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ url_for('prof_dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='images/qrollcall_logo.png') }}"
+                alt="QRollCall Logo"
+            >
+            <span>QRollCall<span class="logo-dot">.</span></span>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('prof_dashboard') }}"
+            class="nav-link {% if request.endpoint == 'prof_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('prof_classes') }}"
+            class="nav-link {% if request.endpoint in ['prof_classes', 'prof_create_class', 'prof_class_details'] %}active{% endif %}">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="{{ url_for('prof_start_attendance') }}"
+            class="nav-link {% if request.endpoint in ['prof_start_attendance', 'prof_qr_scanner'] %}active{% endif %}">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('prof_attendance_records') }}"
+            class="nav-link {% if request.endpoint in ['prof_attendance_records', 'prof_attendance_session_details'] %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance Records</span>
+            </a>
+
+            <a href="{{ url_for('prof_reports') }}"
+            class="nav-link {% if request.endpoint == 'prof_reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-label">ACCOUNT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('prof_profile') }}"
+                class="nav-link {% if request.endpoint == 'prof_profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            QRollCall Professor Portal
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                >
+                    ☰
+                </button>
+
+                <div>
+                    <p class="topbar-label">PROFESSOR PORTAL</p>
+                    <h2>Attendance</h2>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="date-display">
+                    <span class="date-icon">▦</span>
+                    <span id="currentDate"></span>
+                </div>
+
+                <div class="topbar-avatar">
+
+                    {% if user["profile_picture"] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/profile_pictures/' ~ user['profile_picture']) }}"
+                            alt="Profile picture"
+                        >
+                    {% else %}
+                        {{ user["first_name"][0] | upper }}{{ user["last_name"][0] | upper }}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+            <section class="attendance-heading">
+
+            </section>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="attendance-flash-container">
+                        {% for category, message in messages %}
+                            <div class="attendance-flash {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+
+            <!-- CLASS SELECTION -->
+            <section class="attendance-selection-section">
+
+                <form method="POST"
+                      action="{{ url_for('prof_start_attendance') }}"
+                      id="attendanceForm">
+
+                    <div class="class-selection-card">
+
+                        <div class="class-selection-header">
+
+                            <div>
+                                <h2>Your Classes</h2>
+                                <p>Search and select one class to begin.</p>
+                            </div>
+
+                            <span class="class-count">
+                                {{ classes|length }} classes
+                            </span>
+
+                        </div>
+
+
+                        <!-- SEARCH -->
+                        <div class="class-search">
+
+                            <span class="search-icon">⌕</span>
+
+                            <input
+                                type="text"
+                                id="classSearch"
+                                placeholder="Search subject, code, or section..."
+                                autocomplete="off"
+                            >
+
+                            <button type="button" id="clearSearch"
+                                    title="Clear search"
+                                    aria-label="Clear search">
+                                ×
+                            </button>
+
+                        </div>
+
+
+                        <!-- CLASS LIST -->
+                        <div class="class-list" id="classList">
+
+                            {% for class in classes %}
+
+                                <label class="class-option">
+
+                                    <input
+                                        type="radio"
+                                        name="class_id"
+                                        value="{{ class['id'] }}"
+                                        required
+                                    >
+
+                                    <span class="class-option-content">
+
+                                        <span class="class-option-main">
+
+                                            <span class="class-subject-code">
+                                                {{ class['subject_code'] }}
+                                            </span>
+
+                                            <span class="class-subject-name">
+                                                {{ class['subject_name'] }}
+                                            </span>
+
+                                            <span class="class-section">
+                                                {{ class['section'] }}
+                                            </span>
+
+                                        </span>
+
+                                        <span class="class-option-check">✓</span>
+
+                                    </span>
+
+                                </label>
+
+                            {% else %}
+
+                                <div class="no-classes">
+                                    <div class="no-classes-icon">▤</div>
+                                    <h3>No Classes Available</h3>
+                                    <p>You don't have any classes yet.</p>
+
+                                    <a href="{{ url_for('prof_create_class') }}">
+                                        Create a Class →
+                                    </a>
+                                </div>
+
+                            {% endfor %}
+
+                            <div class="no-search-results" id="noSearchResults">
+                                No matching classes found.
+                            </div>
+
+                        </div>
+
+
+                        <!-- SELECTION FOOTER -->
+                        <div class="class-selection-footer">
+
+                            <div class="selected-class-info">
+
+                                <span class="selection-indicator"></span>
+
+                                <span id="selectedClassText">
+                                    No class selected
+                                </span>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="start-scanning-btn"
+                                id="startScanningBtn"
+                            >
+                                Start Scanning QR Codes
+                                <span>→</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 QRollCall. All rights reserved.</p>
+                <span>Making attendance simpler.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/prof_dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/prof_start_attendance.js') }}"></script>
+
+</body>
+</html>

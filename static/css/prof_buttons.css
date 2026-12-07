@@ -1,0 +1,33 @@
+
+/* PROFESSOR PORTAL BUTTON DESIGN */
+
+button,
+.btn,
+.button,
+.primary-btn,
+.create-btn,
+.export-btn,
+.save-btn,
+.submit-btn {
+    background: #287A46;
+    color: white;
+    border: 1px solid #287A46;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover,
+.btn:hover,
+.button:hover,
+.primary-btn:hover,
+.create-btn:hover,
+.export-btn:hover,
+.save-btn:hover,
+.submit-btn:hover {
+    background: #234B35;
+    color: white;
+    border-color: #234B35;
+}

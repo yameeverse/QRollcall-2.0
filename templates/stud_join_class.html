@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Join Class | QRollCall</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stud_join_class.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="topbar">
+
+
+            <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall Logo">
+        </header>
+
+        <main class="join-card">
+
+            <div class="join-icon">+</div>
+
+            <span class="eyebrow">CLASS ENROLLMENT</span>
+
+            <h1>Join a Class</h1>
+
+            <p class="description">
+                Enter the class code provided by your professor
+                to enroll in your class.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages">
+                        {% for category, message in messages %}
+                            <div class="message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('stud_join_class') }}" id="joinClassForm">
+
+                <div class="form-group">
+                    <label for="class_code">Class Code</label>
+
+                    <input
+                        type="text"
+                        id="class_code"
+                        name="class_code"
+                        placeholder="Enter class code"
+                        maxlength="6"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="join-button">
+                    Join Class
+                </button>
+
+            </form>
+
+            <div class="help-note">
+                <span>ⓘ</span>
+                <p>
+                    Make sure you enter the correct code.
+                    Ask your professor if you don't have one.
+                </p>
+            </div>
+
+        </main>
+
+        <footer>
+            © 2026 QRollCall. All rights reserved.
+        </footer>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/stud_join_class.js') }}"></script>
+
+</body>
+</html>

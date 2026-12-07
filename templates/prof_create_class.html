@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Class | QRollCall</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_create_class.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('prof_dashboard') }}" class="logo">
+            <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall Logo">
+            <span>QRollCall<span class="logo-dot">.</span></span>
+        </a>
+
+        <p class="sidebar-label">MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('prof_dashboard') }}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('prof_classes') }}" class="nav-link active">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="{{ url_for('prof_start_attendance') }}" class="nav-link">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>Start Attendance</span>
+            </a>
+
+            <a href="{{ url_for('prof_start_attendance') }}" class="nav-link">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>QR Scanner</span>
+            </a>
+
+            <a href="{{ url_for('prof_attendance_records') }}" class="nav-link">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance Records</span>
+            </a>
+
+            <a href="{{ url_for('prof_reports') }}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Attendance Reports</span>
+            </a>
+
+            <a href="{{ url_for('prof_profile') }}" class="nav-link">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+
+            <div class="sidebar-footer">
+                <span class="footer-dot"></span>
+                QRollCall Professor Portal
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <p class="topbar-label">PROFESSOR PORTAL</p>
+                    <h2>Create Class</h2>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="date-display" id="currentDate"></span>
+
+                <div class="topbar-avatar">
+                    {{ user.first_name[0]|upper if user.first_name else 'P' }}
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+            <!-- BREADCRUMB -->
+            <div class="breadcrumb">
+
+                <a href="{{ url_for('prof_dashboard') }}">Dashboard</a>
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+                <a href="{{ url_for('prof_classes') }}">My Classes</a>
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+                <span>Create Class</span>
+
+            </div>
+
+
+            <!-- PAGE HEADING -->
+            <section class="create-heading">
+
+                <div>
+                    <span class="section-label">CLASS MANAGEMENT</span>
+
+                    <h1>Create a New Class</h1>
+
+                    <p>
+                        Add a new class to your teaching workspace.
+                        Fill in the required information below.
+                    </p>
+                </div>
+
+                <div class="heading-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+
+            </section>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    <div class="flash-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="flash-message {{ category }}">
+
+                                <i class="fa-solid
+                                    {% if category == 'success' %}
+                                        fa-circle-check
+                                    {% elif category == 'error' or category == 'danger' %}
+                                        fa-circle-exclamation
+                                    {% else %}
+                                        fa-circle-info
+                                    {% endif %}
+                                "></i>
+
+                                <span>{{ message }}</span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- CREATE CLASS FORM -->
+            <section class="create-class-card">
+
+                <div class="form-card-header">
+
+                    <div class="form-header-icon">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+
+                    <div>
+                        <h2>Class Information</h2>
+                        <p>Enter the details of your new class.</p>
+                    </div>
+
+                </div>
+
+
+                <form action="{{ url_for('prof_create_class') }}" method="POST">
+
+                    <div class="form-grid">
+
+                        <!-- SUBJECT CODE -->
+                        <div class="form-group">
+
+                            <label for="subject_code">
+                                Subject Code <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="subject_code"
+                                name="subject_code"
+                                placeholder="Example: CS101"
+                                value="{{ request.form.get('subject_code', '') }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- SUBJECT NAME -->
+                        <div class="form-group">
+
+                            <label for="subject_name">
+                                Subject Name <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="subject_name"
+                                name="subject_name"
+                                placeholder="Example: Introduction to Computing"
+                                value="{{ request.form.get('subject_name', '') }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- PROGRAM -->
+                        <div class="form-group">
+
+                            <label for="program">
+                                Program <span>*</span>
+                            </label>
+
+                            <select id="program" name="program" required>
+
+                                <option value="">Select Program</option>
+
+                                <option value="BSCS"
+                                    {% if request.form.get('program') == 'BSCS' %}selected{% endif %}>
+                                    BSCS
+                                </option>
+
+                                <option value="BSIT"
+                                    {% if request.form.get('program') == 'BSIT' %}selected{% endif %}>
+                                    BSIT
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- YEAR LEVEL -->
+                        <div class="form-group">
+
+                            <label for="year_level">
+                                Year Level <span>*</span>
+                            </label>
+
+                            <select id="year_level" name="year_level" required>
+
+                                <option value="">Select Year Level</option>
+
+                                {% for year in ['1st Year', '2nd Year', '3rd Year', '4th Year'] %}
+
+                                    <option value="{{ year }}"
+                                        {% if request.form.get('year_level') == year %}selected{% endif %}>
+                                        {{ year }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- SECTION -->
+                        <div class="form-group full-width">
+
+                            <label for="section">
+                                Section <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="section"
+                                name="section"
+                                placeholder="Example: 2B"
+                                value="{{ request.form.get('section', '') }}"
+                                required
+                            >
+
+                            <small>
+                                Enter the section assigned to this class.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORM ACTIONS -->
+                    <div class="form-actions">
+
+                        <a href="{{ url_for('prof_classes') }}" class="cancel-button">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="create-button">
+                            <i class="fa-solid fa-plus"></i>
+                            Create Class
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- INFORMATION NOTE -->
+            <div class="info-note">
+
+                <div class="info-note-icon">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+
+                <div>
+
+                    <h3>Before creating your class</h3>
+
+                    <p>
+                        Make sure the subject information, program,
+                        year level, and section are correct.
+                        These details will be used to organize your
+                        students and attendance records.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 QRollCall. All rights reserved.</p>
+                <span>Smart Attendance Management System</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/prof_dashboard.js') }}"></script>
+
+<script>
+    const dateElement = document.getElementById('currentDate');
+
+    if (dateElement) {
+        dateElement.textContent = new Date().toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+</script>
+
+</body>
+</html>

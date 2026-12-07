@@ -1,0 +1,623 @@
+/* ========================================
+   ATTENDANCE RECORDS PAGE
+======================================== */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 27px;
+}
+
+.page-heading h1 {
+    font-family: 'Manrope', sans-serif;
+    color: var(--dark-green);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 7px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.page-heading .section-label {
+    display: block;
+    color: #8A9B78;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.back-link {
+    display: inline-block;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 17px;
+    transition: 0.2s ease;
+}
+
+.back-link:hover {
+    color: var(--dark-green);
+}
+
+
+/* ========================================
+   PRIMARY BUTTON
+======================================== */
+
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background: #287A46;
+    color: #FFFFFF;
+
+    border: 1px solid #287A46;
+    border-radius: 9px;
+
+    padding: 11px 17px;
+
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    box-shadow: 0 5px 12px rgba(40, 122, 70, 0.15);
+    transition: 0.2s ease;
+}
+
+.primary-button:hover {
+    background: #234B35;
+    border-color: #234B35;
+    color: #FFFFFF;
+}
+
+.primary-button span {
+    font-size: 17px;
+    line-height: 12px;
+}
+
+
+/* ========================================
+   SEARCH AND FILTER
+======================================== */
+
+.records-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.search-box {
+    flex: 1;
+    max-width: auto;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 14px;
+
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    transition: 0.2s ease;
+}
+
+.search-box:focus-within {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 3px rgba(168, 201, 67, 0.12);
+}
+
+.search-box i {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.search-box input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: var(--text);
+
+    font-size: 12px;
+}
+
+.search-box input::placeholder {
+    color: #A0AAA1;
+}
+
+.records-toolbar select {
+    min-width: 150px;
+    height: 43px;
+
+    padding: 0 13px;
+
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    outline: none;
+    color: var(--text);
+
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.records-toolbar select:focus {
+    border-color: var(--lime);
+}
+
+
+/* ========================================
+   RECORDS CARD
+======================================== */
+
+.records-card,
+.session-overview {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: 0 4px 16px rgba(35, 75, 53, 0.035);
+    overflow: hidden;
+}
+
+.records-card-header {
+    min-height: 85px;
+
+    padding: 20px 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.records-card-header .section-label {
+    margin-bottom: 5px;
+}
+
+.records-card-header h2,
+.overview-heading h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--dark-green);
+    margin-bottom: 5px;
+}
+
+.records-card-header p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* SESSION COUNT AND START BUTTON */
+
+.records-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.records-header-actions .primary-button {
+    min-height: 40px;
+}
+
+.record-count {
+    background: #EFF4E9;
+    color: var(--green);
+
+    border: 1px solid #E1EBD8;
+    border-radius: 20px;
+
+    padding: 7px 12px;
+
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   ATTENDANCE TABLE
+======================================== */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.records-card table {
+    width: 100%;
+    min-width: 750px;
+
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.records-card thead {
+    background: #F8FAF5;
+}
+
+.records-card th {
+    padding: 15px 20px;
+
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.records-card td {
+    padding: 17px 20px;
+
+    border-top: 1px solid #F0F2EE;
+
+    color: #59675D;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.records-card tbody tr {
+    transition: background 0.2s ease;
+}
+
+.records-card tbody tr:hover {
+    background: #F8FAF5;
+}
+
+.records-card td strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.subject-code {
+    display: block;
+    color: var(--dark-green);
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.subject-name {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.student-id {
+    color: var(--forest-green);
+    font-weight: 700;
+}
+
+.attendance-percentage {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.view-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    background: #287A46;
+    color: #FFFFFF;
+
+    border: 1px solid #287A46;
+    border-radius: 7px;
+
+    padding: 8px 12px;
+
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    transition: 0.2s ease;
+}
+
+.view-button:hover {
+    background: #234B35;
+    border-color: #234B35;
+    color: #FFFFFF;
+}
+
+
+/* ========================================
+   STATUS BADGES
+======================================== */
+
+.status-badge,
+.present-badge,
+.absent-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 20px;
+    padding: 6px 11px;
+
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #FFF4D8;
+    color: #A87918;
+}
+
+.status-badge.ended {
+    background: #EAF4EA;
+    color: var(--green);
+}
+
+.present-badge {
+    background: #EAF4EA;
+    color: var(--green);
+}
+
+.absent-badge {
+    background: #FCEAEA;
+    color: #C04B4B;
+}
+
+
+/* ========================================
+   SESSION DETAILS
+======================================== */
+
+.session-overview {
+    margin-bottom: 22px;
+    padding: 24px;
+}
+
+.overview-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.overview-heading .section-label {
+    margin-bottom: 7px;
+}
+
+.session-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.info-item {
+    min-width: 0;
+
+    padding: 19px 20px;
+
+    background: #F7F9F3;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    transition: 0.2s ease;
+}
+
+.info-item:hover {
+    border-color: #D4E0CB;
+    box-shadow: 0 4px 14px rgba(35, 75, 53, 0.04);
+}
+
+.info-item span {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.info-item strong {
+    color: var(--dark-green);
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   EMPTY STATES
+======================================== */
+
+.records-card .empty-state {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 49px;
+    height: 49px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 14px;
+
+    background: #EDF3E7;
+    color: var(--green);
+
+    border-radius: 14px;
+    font-size: 24px;
+}
+
+.records-card .empty-state h3 {
+    color: var(--dark-green);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.records-card .empty-state p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.records-card .empty-state .primary-button {
+    margin-top: 2px;
+}
+
+
+/* ========================================
+   NO SEARCH RESULTS
+======================================== */
+
+.no-results {
+    display: none;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.no-results h3 {
+    color: var(--dark-green);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.no-results p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.dashboard-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-top: 1px solid #E4E9DD;
+
+    margin-top: 42px;
+    padding: 19px 0 5px;
+
+    color: #929C8C;
+    font-size: 10px;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 1100px) {
+
+    .session-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 760px) {
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .records-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-box {
+        max-width: none;
+    }
+
+    .records-toolbar select {
+        width: 100%;
+    }
+
+    .records-card-header {
+        padding: 17px;
+        align-items: flex-start;
+    }
+
+    .records-header-actions {
+        flex-wrap: wrap;
+    }
+
+    .session-overview {
+        padding: 19px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .session-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .overview-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .records-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .records-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .records-header-actions .primary-button {
+        flex: 1;
+    }
+
+    .dashboard-footer {
+        flex-direction: column;
+        gap: 7px;
+        font-size: 9px;
+    }
+
+}

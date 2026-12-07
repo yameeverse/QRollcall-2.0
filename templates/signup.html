@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | QRollCall</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/signup.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">
+            <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall Logo">
+            <span>QRollCall<span class="logo-dot">.</span></span>
+        </a>
+
+        <a href="/" class="back-link">← Back to Home</a>
+    </header>
+
+    <main class="signup-container">
+
+        <section class="signup-intro">
+            <div class="intro-content">
+
+                <span class="intro-label">WELCOME TO QROLLCALL</span>
+
+                <h1>Make every<br>attendance count.</h1>
+
+                <p>
+                    A smarter and more organized way to manage
+                    classroom attendance.
+                </p>
+
+                <div class="intro-features">
+                    <div class="intro-feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Simple registration</span>
+                    </div>
+
+                    <div class="intro-feature">
+                        <span class="feature-icon">✓</span>
+                        <span>QR-based attendance</span>
+                    </div>
+
+                    <div class="intro-feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Organized class records</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="intro-decoration decoration-one"></div>
+            <div class="intro-decoration decoration-two"></div>
+
+            <div class="intro-bottom">
+                <span>QRollCall</span>
+                <span>Smarter Attendance Management</span>
+            </div>
+        </section>
+
+
+        <section class="signup-form-section">
+
+            <div class="form-container">
+
+                <div class="form-heading">
+                    <span class="form-label">GET STARTED</span>
+                    <h2>Create your account</h2>
+                    <p>Choose your account type to continue.</p>
+                </div>
+
+
+                <form id="signupForm" method="POST" action="{{ url_for('signup') }}">
+
+                    <div class="role-selection">
+
+                        <label class="role-option active" id="studentOption">
+                            <input type="radio" name="role" value="student" checked>
+
+                            <span class="role-icon">♙</span>
+
+                            <span class="role-text">
+                                <strong>Student</strong>
+                                <small>Join your classes</small>
+                            </span>
+
+                            <span class="role-check">✓</span>
+                        </label>
+
+
+                        <label class="role-option" id="professorOption">
+                            <input type="radio" name="role" value="professor">
+
+                            <span class="role-icon">♧</span>
+
+                            <span class="role-text">
+                                <strong>Professor</strong>
+                                <small>Manage your classes</small>
+                            </span>
+
+                            <span class="role-check">✓</span>
+                        </label>
+
+                    </div>
+
+
+                    <div class="form-section-title">
+                        <span>01</span>
+                        <h3>Personal Information</h3>
+                    </div>
+
+
+                    <div class="input-row">
+
+                        <div class="input-group">
+                            <label for="firstName">First Name</label>
+                            <input
+                                type="text"
+                                id="firstName"
+                                name="first_name"
+                                placeholder="Enter first name"
+                                required
+                            >
+                        </div>
+
+                        <div class="input-group">
+                            <label for="middleName">Middle Name <span>(Optional)</span></label>
+                            <input
+                                type="text"
+                                id="middleName"
+                                name="middle_name"
+                                placeholder="Enter middle name"
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+                        <label for="lastName">Last Name</label>
+                        <input
+                            type="text"
+                            id="lastName"
+                            name="last_name"
+                            placeholder="Enter last name"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-section-title account-title">
+                        <span>02</span>
+                        <h3>Account Information</h3>
+                    </div>
+
+
+                    <div id="studentFields">
+
+                        <div class="input-group">
+                            <label for="studentId">Student ID</label>
+                            <input
+                                type="text"
+                                id="studentId"
+                                name="student_id"
+                                placeholder="Enter student ID"
+                                required
+                            >
+                        </div>
+
+                        <div class="input-group">
+                            <label for="program">Program</label>
+                            <select id="program" name="program" required>
+                                <option value="">Select your program</option>
+                                <option value="BSCS">BS Computer Science</option>
+                                <option value="BSIT">BS Information Technology</option>
+                                <option value="BSIS">BS Information Systems</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+
+                            <div class="input-group">
+                                <label for="yearLevel">Year Level</label>
+                                <select id="yearLevel" name="year_level" required>
+                                    <option value="">Select year</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                    <option value="5">5th Year</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="section">Section</label>
+                                <input
+                                    type="text"
+                                    id="section"
+                                    name="section"
+                                    placeholder="e.g. 2B"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div id="professorFields" hidden>
+
+                        <div class="input-group">
+                            <label for="employeeId">Employee ID</label>
+                            <input
+                                type="text"
+                                id="employeeId"
+                                name="employee_id"
+                                placeholder="Enter employee ID"
+                                disabled
+                            >
+                        </div>
+
+                        <div class="input-group">
+                            <label for="department">Department</label>
+                            <input
+                                type="text"
+                                id="department"
+                                name="department"
+                                placeholder="Enter your department"
+                                disabled
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="example@email.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="input-group">
+                        <label for="password">Password</label>
+
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+                        </div>
+
+                        <small class="input-hint">Use at least 8 characters.</small>
+                    </div>
+
+
+                    <div class="input-group">
+                        <label for="confirmPassword">Confirm Password</label>
+
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirm_password"
+                                placeholder="Re-enter your password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="confirmPassword"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <p id="formMessage" class="form-message">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% for category, message in messages %}
+                                <span class="{{ category }}">{{ message }}</span>
+                            {% endfor %}
+                        {% endwith %}
+                    </p>
+
+
+                    <button type="submit" class="create-account-btn">
+                        Create Account <span>→</span>
+                    </button>
+
+
+                    <p class="login-text">
+                        Already have an account?
+                        <a class="login-btn" href="{{ url_for('login') }}">Sign In</a>
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/signup.js') }}"></script>
+
+</body>
+</html>

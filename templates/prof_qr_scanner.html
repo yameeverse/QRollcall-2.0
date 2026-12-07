@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QR Scanner | QRollCall</title>
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- SHARED DASHBOARD CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_dashboard.css') }}">
+
+    <!-- PAGE-SPECIFIC CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_qr_scanner.css') }}">
+
+    <!-- BUTTON CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- LOGO -->
+        <a href="{{ url_for('prof_dashboard') }}" class="logo">
+
+            <img
+                src="{{ url_for('static', filename='images/qrollcall_logo.png') }}"
+                alt="QRollCall Logo"
+            >
+
+            <span>QRollCall<span class="logo-dot">.</span></span>
+
+        </a>
+
+
+        <div class="sidebar-label">MENU</div>
+
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('prof_dashboard') }}"
+               class="nav-link">
+
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="{{ url_for('prof_classes') }}"
+               class="nav-link">
+
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Classes</span>
+
+            </a>
+
+
+            <a href="{{ url_for('prof_start_attendance') }}"
+               class="nav-link active">
+
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Attendance</span>
+
+            </a>
+
+
+            <a href="{{ url_for('prof_attendance_records') }}"
+               class="nav-link">
+
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance Records</span>
+
+            </a>
+
+
+            <a href="{{ url_for('prof_reports') }}"
+               class="nav-link">
+
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-label">ACCOUNT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('prof_profile') }}"
+                   class="nav-link">
+
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+
+                </a>
+
+
+                <a href="{{ url_for('logout') }}"
+                   class="nav-link logout-link">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+
+                </a>
+
+            </nav>
+
+        </div>
+
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+
+            <span class="footer-dot"></span>
+
+            QRollCall Professor Portal
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                >
+                    ☰
+                </button>
+
+                <div>
+
+                    <p class="topbar-label">PROFESSOR PORTAL</p>
+
+                    <h2>Attendance Scanner</h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+                <div class="date-display">
+
+                    <span class="date-icon">▦</span>
+
+                    <span id="currentDate"></span>
+
+                </div>
+
+
+                <!-- USER AVATAR -->
+                <div class="topbar-avatar">
+
+                    {{ session.get('name', 'P')[0] | upper }}
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+
+            <!-- PAGE HEADING -->
+            <section class="scanner-heading">
+
+                <div>
+
+                    <span class="info-label">LIVE ATTENDANCE</span>
+
+                    <h1>Scan Student QR Codes</h1>
+
+                    <p>
+                        Scan each student's QR code to record their attendance
+                        for the selected class.
+                    </p>
+
+                </div>
+
+
+                <div class="session-status">
+
+                    <span></span>
+
+                    Attendance Session Active
+
+                </div>
+
+            </section>
+
+
+
+            <!-- CLASS INFORMATION -->
+            <section class="scanner-class-info">
+
+
+                <div class="class-information">
+
+                    <span class="info-label">CURRENT CLASS</span>
+
+                    <h2>
+                        {{ class_info["subject_code"] }}
+                    </h2>
+
+                    <p>
+                        {{ class_info["subject_name"] }}
+                    </p>
+
+                    <span class="class-section-label">
+                        {{ class_info["section"] }}
+                    </span>
+
+                </div>
+
+
+                <div class="attendance-progress">
+
+                    <div class="progress-number">
+
+                        <strong id="presentCount">
+                            {{ present_count }}
+                        </strong>
+
+                        <span>/ {{ total_students }}</span>
+
+                    </div>
+
+                    <p>Students Present</p>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- SCANNER LAYOUT -->
+            <section class="scanner-layout">
+
+
+                <!-- CAMERA SCANNER -->
+                <div class="scanner-card">
+
+
+                    <div class="scanner-card-heading">
+
+                        <div>
+
+                            <h2>QR Code Scanner</h2>
+
+                            <p>
+                                Position the student's QR code inside the camera frame.
+                            </p>
+
+                        </div>
+
+
+                        <div class="camera-icon">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+
+                    </div>
+
+
+                    <!-- QR READER -->
+                    <div
+                        id="reader"
+                        data-class-id="{{ class_info['id'] }}"
+                    ></div>
+
+
+                    <!-- SCANNER INSTRUCTION -->
+                    <div class="scanner-instruction">
+
+                        <span>
+                            <i class="fa-solid fa-circle-info"></i>
+                        </span>
+
+                        <p>
+                            Make sure the QR code is clear and visible.
+                            Keep the camera steady while scanning.
+                        </p>
+
+                    </div>
+
+
+                    <!-- SCAN MESSAGE -->
+                    <div id="scanMessage" class="scan-message">
+
+                        Waiting for QR code...
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- LATEST SCAN RESULT -->
+                <div class="scan-result-card">
+
+
+                    <div class="result-heading">
+
+                        <div>
+                            <h2>Latest Scan</h2>
+                        </div>
+
+                        <span>LIVE RESULT</span>
+
+                    </div>
+
+
+                    <div id="scanResult">
+
+                        <div class="scan-result-empty">
+
+
+                            <div class="result-empty-icon">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+
+
+                            <h3>No Scan Yet</h3>
+
+                            <p>
+                                Student information will appear here
+                                after scanning a QR code.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- BOTTOM ACTIONS -->
+            <div class="scanner-bottom-actions">
+
+
+                <!-- BACK TO CLASS SELECTION -->
+                <a
+                    href="{{ url_for('prof_start_attendance') }}"
+                    class="scanner-back-btn"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Class Selection
+                </a>
+
+
+                <!-- ATTENDANCE RECORDS -->
+                <a
+                    href="{{ url_for('prof_attendance_records') }}"
+                    class="scanner-back-btn"
+                >
+                    View Attendance Records
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+
+                <!-- END ATTENDANCE -->
+                <form
+                    action="{{ url_for('prof_end_attendance', session_id=attendance_session['id']) }}"
+                    method="POST"
+                    id="endAttendanceForm"
+                >
+
+                    <button
+                        type="submit"
+                        class="scanner-end-btn"
+                    >
+                        <i class="fa-solid fa-stop"></i>
+                        End Attendance
+                    </button>
+
+                </form>
+
+            </div>
+
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+
+                <p>© 2026 QRollCall. All rights reserved.</p>
+
+                <span>Making attendance simpler.</span>
+
+            </footer>
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+
+<!-- MOBILE SIDEBAR BACKDROP -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+
+
+<!-- SCRIPTS -->
+
+<!-- DASHBOARD JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/prof_dashboard.js') }}"></script>
+
+<!-- QR SCANNER LIBRARY -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<!-- QR SCANNER JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/prof_qr_scanner.js') }}"></script>
+
+
+</body>
+</html>

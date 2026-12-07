@@ -1,0 +1,57 @@
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // CURRENT DATE
+    const currentDate = document.getElementById("currentDate");
+
+    if (currentDate) {
+        const today = new Date();
+
+        currentDate.textContent = today.toLocaleDateString("en-PH", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        });
+    }
+
+
+    // SIDEBAR TOGGLE
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (menuToggle && sidebar) {
+
+        menuToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("show");
+            document.body.classList.toggle("sidebar-open");
+        });
+
+        document.addEventListener("click", function (event) {
+
+            if (window.innerWidth <= 760) {
+
+                if (
+                    !sidebar.contains(event.target) &&
+                    !menuToggle.contains(event.target)
+                ) {
+                    sidebar.classList.remove("show");
+                    document.body.classList.remove("sidebar-open");
+                }
+
+            }
+
+        });
+
+        window.addEventListener("resize", function () {
+
+            if (window.innerWidth > 760) {
+                sidebar.classList.remove("show");
+                document.body.classList.remove("sidebar-open");
+            }
+
+        });
+
+    }
+
+});

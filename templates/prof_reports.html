@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Reports | QRollCall</title>
+
+    <!-- SHARED DASHBOARD DESIGN -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_dashboard.css') }}">
+
+    <!-- PAGE-SPECIFIC DESIGN -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_reports.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ url_for('prof_dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='images/qrollcall_logo.png') }}"
+                alt="QRollCall Logo"
+            >
+            <span>QRollCall<span class="logo-dot">.</span></span>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('prof_dashboard') }}"
+               class="nav-link {% if request.endpoint == 'prof_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('prof_classes') }}"
+               class="nav-link {% if request.endpoint in ['prof_classes', 'prof_create_class', 'prof_class_details'] %}active{% endif %}">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="{{ url_for('prof_start_attendance') }}"
+               class="nav-link {% if request.endpoint in ['prof_start_attendance', 'prof_qr_scanner'] %}active{% endif %}">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('prof_attendance_records') }}"
+               class="nav-link {% if request.endpoint in ['prof_attendance_records', 'prof_attendance_session_details'] %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance Records</span>
+            </a>
+
+            <a href="{{ url_for('prof_reports') }}"
+               class="nav-link {% if request.endpoint == 'prof_reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-label">ACCOUNT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('prof_profile') }}"
+                   class="nav-link {% if request.endpoint == 'prof_profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            QRollCall Professor Portal
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                >
+                    ☰
+                </button>
+
+                <div>
+                    <p class="topbar-label">PROFESSOR PORTAL</p>
+                    <h2>Attendance Reports</h2>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="date-display">
+                    <span class="date-icon">▦</span>
+                    <span id="currentDate"></span>
+                </div>
+
+                <div class="topbar-avatar">
+
+                    {% if user["profile_picture"] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/profile_pictures/' ~ user['profile_picture']) }}"
+                            alt="Profile picture"
+                        >
+                    {% else %}
+                        {{ user["first_name"][0] | upper }}{{ user["last_name"][0] | upper }}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+
+            <!-- DATE FILTER -->
+            <section class="filter-card">
+
+                <div class="filter-heading">
+
+                    <div class="filter-icon">
+                        <i class="fa-regular fa-calendar-days"></i>
+                    </div>
+
+                    <div>
+                        <h2>Report Period</h2>
+                        <p>Choose a date range to review attendance.</p>
+                    </div>
+
+                </div>
+
+                <form
+                    action="{{ url_for('prof_reports') }}"
+                    method="GET"
+                    class="date-filter-form"
+                    id="reportFilterForm"
+                >
+
+                    <div class="date-field">
+                        <label for="start_date">From</label>
+
+                        <input
+                            type="date"
+                            id="start_date"
+                            name="start_date"
+                            value="{{ start_date|default('', true) }}"
+                        >
+                    </div>
+
+                    <div class="date-field">
+                        <label for="end_date">To</label>
+
+                        <input
+                            type="date"
+                            id="end_date"
+                            name="end_date"
+                            value="{{ end_date|default('', true) }}"
+                        >
+                    </div>
+
+                    <button type="submit" class="apply-filter-button">
+                        Apply Filter
+                    </button>
+
+                    <a
+                        href="{{ url_for('prof_reports') }}"
+                        class="reset-filter-button"
+                    >
+                        Reset
+                    </a>
+
+                    <button
+                        type="button"
+                        class="export-button"
+                        id="exportReport"
+                    >
+                        <i class="fa-solid fa-download"></i>
+                        Export CSV
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- SUMMARY CARDS -->
+            <section class="summary-grid">
+
+                <article class="summary-card">
+
+                    <div class="summary-card-top">
+                        <span>Total Classes</span>
+
+                        <div class="summary-icon green-icon">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                    </div>
+
+                    <h2>{{ report_summary.total_classes|default(0) }}</h2>
+                    <p>Classes under your account</p>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-card-top">
+                        <span>Attendance Sessions</span>
+
+                        <div class="summary-icon gold-icon">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                    </div>
+
+                    <h2>{{ report_summary.total_sessions|default(0) }}</h2>
+                    <p>Sessions in selected period</p>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-card-top">
+                        <span>Present Records</span>
+
+                        <div class="summary-icon lime-icon">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                    </div>
+
+                    <h2>{{ attendance_breakdown.present|default(0) }}</h2>
+                    <p>Students marked present</p>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-card-top">
+                        <span>Attendance Rate</span>
+
+                        <div class="summary-icon blue-icon">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                    </div>
+
+                    <h2>{{ report_summary.average_attendance|default(0) }}%</h2>
+                    <p>Overall attendance rate</p>
+
+                </article>
+
+            </section>
+
+
+            <!-- ATTENDANCE BREAKDOWN -->
+            <section class="report-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <span class="section-label">ATTENDANCE STATUS</span>
+                        <h2>Attendance Breakdown</h2>
+                        <p>Overview of recorded student attendance.</p>
+                    </div>
+
+                </div>
+
+                <div class="breakdown-list">
+
+                    <div class="breakdown-item">
+
+                        <div class="breakdown-info">
+                            <span class="status-indicator present-indicator"></span>
+                            <span>Present</span>
+                            <strong>{{ attendance_breakdown.present|default(0) }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill present-fill"
+                                data-percentage="{{ attendance_breakdown.present_percentage|default(0) }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="breakdown-item">
+
+                        <div class="breakdown-info">
+                            <span class="status-indicator late-indicator"></span>
+                            <span>Late</span>
+                            <strong>{{ attendance_breakdown.late|default(0) }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill late-fill"
+                                data-percentage="{{ attendance_breakdown.late_percentage|default(0) }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="breakdown-item">
+
+                        <div class="breakdown-info">
+                            <span class="status-indicator absent-indicator"></span>
+                            <span>Absent</span>
+                            <strong>{{ attendance_breakdown.absent|default(0) }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill absent-fill"
+                                data-percentage="{{ attendance_breakdown.absent_percentage|default(0) }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CLASS REPORTS -->
+            <section class="report-card class-report-card">
+
+                <div class="card-heading class-heading">
+
+                    <div>
+                        <span class="section-label">CLASS PERFORMANCE</span>
+                        <h2>Attendance by Class</h2>
+                        <p>Compare attendance performance across your classes.</p>
+                    </div>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="report-table" id="classReportTable">
+
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Sessions</th>
+                                <th>Present</th>
+                                <th>Late</th>
+                                <th>Absent</th>
+                                <th>Attendance Rate</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for class_report in class_reports|default([], true) %}
+
+                            <tr>
+
+                                <td>
+                                    <div class="class-name">
+                                        <strong>{{ class_report.class_name }}</strong>
+                                        <span>{{ class_report.section|default('', true) }}</span>
+                                    </div>
+                                </td>
+
+                                <td>{{ class_report.total_sessions|default(0) }}</td>
+
+                                <td class="present-text">
+                                    {{ class_report.present|default(0) }}
+                                </td>
+
+                                <td class="late-text">
+                                    {{ class_report.late|default(0) }}
+                                </td>
+
+                                <td class="absent-text">
+                                    {{ class_report.absent|default(0) }}
+                                </td>
+
+                                <td>
+                                    <div class="rate-cell">
+
+                                        <strong>
+                                            {{ class_report.attendance_rate|default(0) }}%
+                                        </strong>
+
+                                        <div class="mini-progress">
+                                            <span style="width: {{ class_report.attendance_rate|default(0) }}%;"></span>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6">
+
+                                    <div class="empty-report">
+
+                                        <div class="empty-report-icon">
+                                            <i class="fa-solid fa-chart-column"></i>
+                                        </div>
+
+                                        <h3>No class reports yet</h3>
+
+                                        <p>
+                                            Attendance summaries will appear here
+                                            once attendance records are available.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 QRollCall. Professor Portal.</p>
+                <span>Making attendance simpler.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- SCRIPTS -->
+<script src="{{ url_for('static', filename='js/prof_dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/prof_reports.js') }}"></script>
+
+</body>
+</html>

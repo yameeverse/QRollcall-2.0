@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Professor Dashboard | QRollCall</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ url_for('prof_dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='images/qrollcall_logo.png') }}"
+                alt="QRollCall Logo"
+            >
+            <span>QRollCall<span class="logo-dot">.</span></span>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('prof_dashboard') }}"
+            class="nav-link {% if request.endpoint == 'prof_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('prof_classes') }}"
+            class="nav-link {% if request.endpoint in ['prof_classes', 'prof_create_class', 'prof_class_details'] %}active{% endif %}">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="{{ url_for('prof_start_attendance') }}"
+            class="nav-link {% if request.endpoint in ['prof_start_attendance', 'prof_qr_scanner'] %}active{% endif %}">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('prof_attendance_records') }}"
+            class="nav-link {% if request.endpoint in ['prof_attendance_records', 'prof_attendance_session_details'] %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance Records</span>
+            </a>
+
+            <a href="{{ url_for('prof_reports') }}"
+            class="nav-link {% if request.endpoint == 'prof_reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-label">ACCOUNT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('prof_profile') }}"
+                class="nav-link {% if request.endpoint == 'prof_profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            QRollCall Professor Portal
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                >
+                    ☰
+                </button>
+
+                <div>
+                    <p class="topbar-label">PROFESSOR PORTAL</p>
+                    <h2>
+                        <!-- Change this title depending on the page -->
+                        Dashboard
+                    </h2>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="date-display">
+                    <span class="date-icon">▦</span>
+                    <span id="currentDate"></span>
+                </div>
+
+                <div class="topbar-avatar">
+
+                    {% if user["profile_picture"] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/profile_pictures/' ~ user['profile_picture']) }}"
+                            alt="Profile picture"
+                        >
+                    {% else %}
+                        {{ user["first_name"][0] | upper }}{{ user["last_name"][0] | upper }}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+</header>
+
+
+        <!-- DASHBOARD CONTENT -->
+        <div class="page-content">
+
+            <!-- WELCOME SECTION -->
+            <section class="welcome-section">
+
+                <div class="welcome-content">
+
+                    <span class="welcome-tag">PROFESSOR DASHBOARD</span>
+
+                    <h1>Welcome, Professor {{ user["first_name"] }}!</h1>
+
+                    <p>
+                        Manage your classes, monitor student attendance,
+                        and keep track of your classroom activities.
+                    </p>
+
+                    <a href="#classes" class="primary-btn">
+                        View My Classes <span>→</span>
+                    </a>
+
+                </div>
+
+                <div class="welcome-decoration">
+
+                    <div class="decoration-circle circle-one"></div>
+                    <div class="decoration-circle circle-two"></div>
+                    <div class="decoration-icon">▤</div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CLASSROOM SUMMARY -->
+            <section class="stats-section">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">OVERVIEW</span>
+                        <h2>Classroom Summary</h2>
+                    </div>
+
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon green-icon">▤</div>
+
+                        <div>
+                            <p>Total Classes</p>
+                            <h3>{{ total_classes }}</h3>
+                            <span>Classes handled</span>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon gold-icon">♙</div>
+
+                        <div>
+                            <p>Total Students</p>
+                            <h3>{{ total_students }}</h3>
+                            <span>Across your classes</span>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon lime-icon">▦</div>
+
+                        <div>
+                            <p>Attendance Sessions</p>
+                            <h3>{{ total_sessions }}</h3>
+                            <span>Sessions conducted</span>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon cream-icon">✓</div>
+
+                        <div>
+                            <p>Average Attendance</p>
+                            <h3>{{ average_attendance }}%</h3>
+                            <span>Overall attendance rate</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MY CLASSES PREVIEW -->
+            <section class="content-section" id="classes">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">CLASS MANAGEMENT</span>
+                        <h2>My Classes</h2>
+                        <p>View your recently created and assigned classes.</p>
+                    </div>
+
+                    <a href="{{ url_for('prof_classes') }}" class="secondary-btn">
+                        View All Classes <span>→</span>
+                    </a>
+
+                </div>
+
+                {% if classes %}
+
+                    <div class="classes-grid">
+
+                        {% for class in classes[:3] %}
+
+                            <div class="class-card">
+
+                                <div class="class-card-top">
+
+                                    <span class="class-subject-code">
+                                        {{ class["subject_code"] }}
+                                    </span>
+
+                                    <span class="class-status">Active</span>
+
+                                </div>
+
+                                <h3>{{ class["subject_name"] }}</h3>
+
+                                <p class="class-description">
+                                    {{ class["program"] }} ·
+                                    {{ class["year_level"] }} ·
+                                    Section {{ class["section"] }}
+                                </p>
+
+                                <div class="class-card-details">
+
+                                    <div>
+                                        <span>Class Code</span>
+                                        <strong>{{ class["class_code"] }}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Students</span>
+                                        <strong>{{ class["student_count"] }}</strong>
+                                    </div>
+
+                                </div>
+
+                                <a
+                                    href="{{ url_for('prof_class_details', class_id=class['id']) }}"
+                                    class="view-students-link"
+                                >
+                                    View Students <span>→</span>
+                                </a>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% if classes|length > 3 %}
+
+                        <div class="classes-more-link">
+                            <a href="{{ url_for('prof_classes') }}">
+                                View all {{ classes|length }} classes →
+                            </a>
+                        </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">▤</div>
+
+                        <h3>No Classes Yet</h3>
+
+                        <p>
+                            Your classes will appear here once you create
+                            your first class.
+                        </p>
+
+                        <a
+                            href="{{ url_for('prof_create_class') }}"
+                            class="empty-action"
+                        >
+                            Create Your First Class →
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- RECENT ATTENDANCE -->
+            <section class="content-section" id="attendance">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-label">ATTENDANCE MONITORING</span>
+                        <h2>Recent Attendance Sessions</h2>
+                        <p>Keep track of your latest attendance activities.</p>
+                    </div>
+
+                    <a
+                        href="{{ url_for('prof_attendance_records') }}"
+                        class="text-link"
+                    >
+                        View All Records →
+                    </a>
+
+                </div>
+
+                {% if recent_sessions %}
+
+                    <div class="classes-grid">
+
+                        {% for attendance in recent_sessions %}
+
+                            <div class="class-card">
+
+                                <div class="class-card-top">
+
+                                    <span class="class-subject-code">
+                                        {{ attendance["subject_code"] }}
+                                    </span>
+
+                                    <span class="class-status
+                                        {% if attendance['status'] == 'active' %}
+                                            status-active
+                                        {% else %}
+                                            status-ended
+                                        {% endif %}
+                                    ">
+                                        {{ attendance["status"] | title }}
+                                    </span>
+
+                                </div>
+
+                                <h3>{{ attendance["session_name"] }}</h3>
+
+                                <p class="class-description">
+                                    {{ attendance["subject_name"] }}
+                                </p>
+
+                                <div class="class-card-details">
+
+                                    <div>
+                                        <span>Date Created</span>
+                                        <strong>
+                                            {{ attendance["created_at"][:16] }}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Present Students</span>
+                                        <strong>
+                                            {{ attendance["present_count"] }}
+                                            / {{ attendance["total_students"] }}
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <a
+                                    href="/prof-attendance-records/{{ attendance['id'] }}"
+                                    class="view-students-link"
+                                >
+                                    View Session Records →
+                                </a>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state attendance-empty">
+
+                        <div class="empty-icon">▦</div>
+
+                        <h3>No Attendance Records</h3>
+
+                        <p>
+                            Your attendance sessions and student records
+                            will appear here.
+                        </p>
+
+                        <a
+                            href="{{ url_for('prof_start_attendance') }}"
+                            class="empty-action"
+                        >
+                            Start Attendance →
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+
+                <p>© 2026 QRollCall. All rights reserved.</p>
+
+                <span>Making attendance simpler.</span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/prof_dashboard.js') }}"></script>
+
+</body>
+</html>

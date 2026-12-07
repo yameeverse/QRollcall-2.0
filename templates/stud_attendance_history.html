@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance History | QRollCall</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stud_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stud_attendance_history.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <a href="{{ url_for('stud_dashboard') }}" class="logo">
+                <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall">
+                <span>QRollCall<span class="logo-dot">.</span></span>
+            </a>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('stud_dashboard') }}" class="nav-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('stud_classes') }}" class="nav-link">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>My Classes</span>
+                </a>
+
+                <a href="{{ url_for('stud_qr_code') }}" class="nav-link">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>My QR Code</span>
+                </a>
+
+                <a href="{{ url_for('stud_attendance_history') }}" class="nav-link active">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Attendance History</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-label">ACCOUNT</div>
+
+                <nav class="sidebar-nav">
+
+                    <a href="{{ url_for('stud_profile') }}" class="nav-link">
+                        <i class="fa-solid fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+
+                    <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Log Out</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="footer-dot"></span>
+                QRollCall Student Portal
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <button class="menu-toggle" id="menuToggle">☰</button>
+
+                <div class="page-heading">
+                    <span class="page-label">STUDENT PORTAL</span>
+                    <h1>Attendance History</h1>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="date-display" id="currentDate"></div>
+
+                    <div class="user-profile">
+
+                        <div class="user-avatar">
+                            {% if user["profile_picture"] %}
+                                <img
+                                    src="{{ url_for('static', filename='uploads/profile_pictures/' ~ user['profile_picture']) }}"
+                                    alt="Profile picture"
+                                >
+                            {% else %}
+                                {{ user["first_name"][0] | upper }}
+                            {% endif %}
+                        </div>
+
+                        <div class="user-details">
+                            <strong>
+                                {{ user["first_name"] }} {{ user["last_name"] }}
+                            </strong>
+                            <span>Student</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+            <section class="dashboard-content">
+
+                <!-- ATTENDANCE RECORDS -->
+                <section class="content-card history-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <span class="section-label">ATTENDANCE ACTIVITY</span>
+                            <h3>All Records</h3>
+                        </div>
+
+                        <span class="history-total">
+                            {{ attendance_history | length }} Records
+                        </span>
+
+                    </div>
+
+
+                    {% if attendance_history %}
+
+                        <div class="history-search-wrapper">
+                            <div class="history-search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input
+                                    type="text"
+                                    id="historySearch"
+                                    placeholder="Search attendance..."
+                                >
+                            </div>
+                        </div>
+
+                        <div class="history-table-wrapper">
+
+                            <table class="history-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Session</th>
+                                        <th>Date</th>
+                                        <th>Attendance Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for record in attendance_history %}
+
+                                        <tr>
+
+                                            <td>
+                                                <div class="history-subject">
+                                                    <strong>
+                                                        {{ record["subject_code"] }}
+                                                    </strong>
+
+                                                    <span>
+                                                        {{ record["subject_name"] }}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                {{ record["session_name"] }}
+                                            </td>
+
+                                            <td>
+                                                {{ record["session_date"] }}
+                                            </td>
+
+                                            <td>
+                                                {% if record["attendance_time"] %}
+                                                    {{ record["attendance_time"] }}
+                                                {% else %}
+                                                    <span class="not-recorded">—</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+
+                                                {% if record["attendance_status"] == "Present" %}
+
+                                                    <span class="history-status status-present">
+                                                        <span></span>
+                                                        Present
+                                                    </span>
+
+                                                {% else %}
+
+                                                    <span class="history-status status-absent">
+                                                        <span></span>
+                                                        Absent
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="history-empty-state">
+
+                            <div class="history-empty-icon">
+                                <i class="fa-regular fa-clock"></i>
+                            </div>
+
+                            <h3>No attendance records yet</h3>
+
+                            <p>
+                                Your attendance history will appear here after your professors complete attendance sessions.
+                            </p>
+
+                            <a href="{{ url_for('stud_dashboard') }}">
+                                Return to Dashboard
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+
+                <!-- INFORMATION -->
+                <section class="history-info">
+
+                    <div class="history-info-icon">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+
+                    <p>
+                        Attendance records are updated after your professor ends an attendance session.
+                    </p>
+
+                </section>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QRollCall. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='js/stud_attendance_history.js') }}"></script>
+
+</body>
+</html>

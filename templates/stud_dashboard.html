@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | QRollCall</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stud_dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prof_buttons.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <a href="{{ url_for('stud_dashboard') }}" class="logo">
+                <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall">
+                <span>QRollCall<span class="logo-dot">.</span></span>
+            </a>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('stud_dashboard') }}" class="nav-link active">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('stud_classes') }}" class="nav-link">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>My Classes</span>
+                </a>
+
+                <a href="{{ url_for('stud_qr_code') }}" class="nav-link">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>My QR Code</span>
+                </a>
+
+                <a href="{{ url_for('stud_attendance_history') }}" class="nav-link">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Attendance History</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-label">ACCOUNT</div>
+
+                <nav class="sidebar-nav">
+
+                    <a href="{{ url_for('stud_profile') }}" class="nav-link">
+                        <i class="fa-solid fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+
+                    <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Log Out</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="footer-dot"></span>
+                QRollCall Student Portal
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <button class="menu-toggle" id="menuToggle">☰</button>
+
+                <div class="page-heading">
+                    <span class="page-label">STUDENT PORTAL</span>
+                    <h1>Dashboard</h1>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="date-display" id="currentDate"></div>
+
+                    <div class="user-profile">
+
+                    <div class="user-avatar">
+                        {% if user["profile_picture"] %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/profile_pictures/' ~ user['profile_picture']) }}"
+                                alt="Profile picture"
+                            >
+                        {% else %}
+                            {{ user["first_name"][0] | upper }}
+                        {% endif %}
+                    </div>
+
+                        <div class="user-details">
+                            <strong>
+                                {{ user["first_name"] }} {{ user["last_name"] }}
+                            </strong>
+                            <span>Student</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD CONTENT -->
+            <section class="dashboard-content">
+
+                <!-- WELCOME SECTION -->
+                <div class="welcome-section">
+
+                    <div>
+                        <span class="welcome-label">YOUR LEARNING SPACE</span>
+
+                        <h2>
+                            Welcome,
+                            <span>{{ user["first_name"] }}!</span>
+                        </h2>
+
+                        <p>
+                            Here's an overview of your attendance and classes.
+                        </p>
+                    </div>
+
+                    <div class="welcome-decoration">Q</div>
+
+                </div>
+
+
+                <!-- ATTENDANCE SUMMARY -->
+                <section class="overview-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-label">YOUR OVERVIEW</span>
+                            <h3>Attendance Summary</h3>
+                        </div>
+
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <!-- ATTENDANCE RATE -->
+                        <div class="summary-card">
+
+                            <div class="summary-top">
+                                <span>Attendance Rate</span>
+                                <div class="summary-icon green-icon">%</div>
+                            </div>
+
+                            <h2>{{ attendance_rate }}%</h2>
+                            <p>Overall attendance</p>
+
+                        </div>
+
+
+                        <!-- ENROLLED CLASSES -->
+                        <div class="summary-card">
+
+                            <div class="summary-top">
+                                <span>Enrolled Classes</span>
+                                <div class="summary-icon gold-icon">▤</div>
+                            </div>
+
+                            <h2>{{ classes | length }}</h2>
+                            <p>Your registered subjects</p>
+
+                        </div>
+
+
+                        <!-- PRESENT -->
+                        <div class="summary-card">
+
+                            <div class="summary-top">
+                                <span>Present</span>
+                                <div class="summary-icon green-icon">✓</div>
+                            </div>
+
+                            <h2>{{ present_count }}</h2>
+                            <p>Recorded attendance</p>
+
+                        </div>
+
+
+                        <!-- ABSENT -->
+                        <div class="summary-card">
+
+                            <div class="summary-top">
+                                <span>Absent</span>
+                                <div class="summary-icon red-icon">!</div>
+                            </div>
+
+                            <h2>{{ absent_count }}</h2>
+                            <p>Recorded absences</p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DASHBOARD GRID -->
+                <div class="dashboard-grid">
+
+
+                    <!-- MY CLASSES -->
+                    <section class="content-card classes-card" id="classes">
+
+                        <div class="card-heading">
+
+                            <div>
+                                <span class="section-label">ACADEMIC</span>
+                                <h3>My Classes</h3>
+                            </div>
+
+                            <a href="{{ url_for('stud_join_class') }}" class="view-link">
+                                + Join Class
+                            </a>
+
+                        </div>
+
+
+                        {% if classes %}
+
+                            <div class="student-classes-grid">
+
+                                {% for class in classes %}
+
+                                    <div class="student-class-card">
+
+                                        <div class="student-class-top">
+
+                                            <span>{{ class["subject_code"] }}</span>
+
+                                            <span class="enrolled-badge">
+                                                Enrolled
+                                            </span>
+
+                                        </div>
+
+                                        <h4>{{ class["subject_name"] }}</h4>
+
+                                        <p>
+                                            {{ class["program"] }} ·
+                                            {{ class["year_level"] }} ·
+                                            Section {{ class["section"] }}
+                                        </p>
+
+                                        <div class="student-class-info">
+
+                                            <div>
+                                                <span>Professor</span>
+
+                                                <strong>
+                                                    {{ class["first_name"] }}
+                                                    {{ class["last_name"] }}
+                                                </strong>
+                                            </div>
+
+                                            <div>
+                                                <span>Class Code</span>
+                                                <strong>{{ class["class_code"] }}</strong>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                        {% else %}
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">▤</div>
+
+                                <h4>No classes yet</h4>
+
+                                <p>
+                                    Join a class to see your enrolled subjects here.
+                                </p>
+
+                                <a href="{{ url_for('stud_join_class') }}" class="join-class-link">
+                                    Join Your First Class
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    </section>
+
+
+                    <!-- RECENT ATTENDANCE -->
+                    <section class="content-card activity-card">
+
+                        <div class="card-heading">
+
+                            <div>
+                                <span class="section-label">LATEST UPDATES</span>
+                                <h3>Recent Attendance</h3>
+                            </div>
+
+                            <a href="{{ url_for('stud_attendance_history') }}" class="view-link">
+                                View all →
+                            </a>
+
+                        </div>
+
+
+                        {% if recent_attendance %}
+
+                            <div class="recent-attendance-list">
+
+                                {% for record in recent_attendance %}
+
+                                    <div class="recent-attendance-item">
+
+                                        <div class="attendance-item-info">
+
+                                            <h4>
+                                                {{ record["subject_code"] }}
+                                            </h4>
+
+                                            <p>
+                                                {{ record["subject_name"] }}
+                                            </p>
+
+                                            <span>
+                                                {{ record["session_date"] }}
+                                            </span>
+
+                                        </div>
+
+
+                                        <span class="attendance-status
+                                            {% if record['attendance_status'] == 'Present' %}
+                                                status-present
+                                            {% else %}
+                                                status-absent
+                                            {% endif %}">
+
+                                            {{ record["attendance_status"] }}
+
+                                        </span>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                        {% else %}
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">◷</div>
+
+                                <h4>No attendance records</h4>
+
+                                <p>
+                                    Your completed attendance sessions will appear here.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </section>
+
+                </div>
+
+
+                <!-- QUICK INFORMATION -->
+                <section class="quick-info">
+
+                    <div class="quick-info-icon">✦</div>
+
+                    <div>
+                        <h3>Stay on track!</h3>
+
+                        <p>
+                            Keep your attendance updated and stay informed about your classes.
+                        </p>
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QRollCall. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='js/stud_dashboard.js') }}"></script>
+
+</body>
+</html>
