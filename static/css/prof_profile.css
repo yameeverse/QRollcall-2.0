@@ -532,66 +532,173 @@
         padding: 22px;
     }
 
+    .profile-information-grid {
+        gap: 12px;
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .profile-page-heading {
+        gap: 12px;
+    }
+
+    .profile-page-heading h1 {
+        font-size: 26px;
+    }
+
+    .student-profile-card {
+        padding: 20px;
+    }
+
+    .profile-page-footer {
+        flex-wrap: wrap;
+    }
+
 }
 
 @media (max-width: 600px) {
 
-    .profile-page-heading h1 {
-        font-size: 25px;
-    }
+    /* PAGE HEADING */
 
-    .student-profile-card {
-        padding: 17px;
-    }
-
-    .student-profile-header {
+    .profile-page-heading {
         align-items: flex-start;
-        gap: 15px;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
     }
 
-    .student-profile-avatar {
-        width: 78px;
-        height: 78px;
-        min-width: 78px;
+    .profile-page-heading h1 {
         font-size: 23px;
     }
 
+    .profile-page-heading p {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* PROFILE CARD */
+
+    .student-profile-card {
+        padding: 16px;
+        border-radius: 11px;
+    }
+
+    /* PROFILE HEADER */
+
+    .student-profile-header {
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 20px;
+    }
+
+    .student-profile-avatar {
+        width: 75px;
+        height: 75px;
+        min-width: 75px;
+        font-size: 22px;
+    }
+
     .student-profile-name {
-        font-size: 17px;
+        font-size: 18px;
     }
 
-    .profile-information-grid {
-        grid-template-columns: 1fr;
-        gap: 11px;
+    .student-profile-header-info > p {
+        font-size: 11px;
+        line-height: 1.5;
     }
 
-    .profile-information-header {
-        align-items: flex-start;
+    /* PROFILE PICTURE SETTINGS */
+
+    .profile-picture-settings {
+        padding: 15px;
+    }
+
+    .profile-picture-heading h3 {
+        font-size: 15px;
+    }
+
+    .profile-picture-heading p {
+        font-size: 11px;
+        line-height: 1.5;
     }
 
     .profile-picture-controls {
         align-items: stretch;
         flex-direction: column;
+        gap: 9px;
     }
 
     .choose-picture-btn,
     .upload-picture-btn,
     .remove-picture-btn {
         width: 100%;
+        min-height: 42px;
+    }
+
+    /* PROFILE INFORMATION */
+
+    .profile-information-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .profile-information-header h3 {
+        font-size: 16px;
+    }
+
+    .profile-information-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .profile-information-item {
+        padding: 13px 14px;
+    }
+
+    .information-value {
+        font-size: 12px;
+    }
+
+    /* EDIT PROFILE */
+
+    .edit-profile-btn {
+        width: 100%;
+        min-height: 40px;
     }
 
     .profile-edit-actions {
         flex-direction: column-reverse;
+        align-items: stretch;
     }
 
     .cancel-edit-btn,
     .save-profile-btn {
         width: 100%;
+        min-height: 42px;
     }
+
+    /* PROFILE NOTE */
+
+    .profile-note {
+        padding: 13px;
+        gap: 9px;
+    }
+
+    .profile-note p {
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    /* FOOTER */
 
     .profile-page-footer {
         flex-direction: column;
         align-items: flex-start;
+        gap: 7px;
+        font-size: 9px;
     }
 
 }
@@ -599,15 +706,31 @@
 @media (max-width: 380px) {
 
     .student-profile-header {
+        align-items: center;
         flex-direction: column;
+        text-align: center;
     }
 
-    .profile-information-header {
-        flex-direction: column;
-    }
-
-    .edit-profile-btn {
+    .student-profile-header-info {
         width: 100%;
+    }
+
+    .student-profile-name {
+        font-size: 17px;
+    }
+
+    .student-profile-avatar {
+        width: 85px;
+        height: 85px;
+        min-width: 85px;
+    }
+
+    .student-profile-card {
+        padding: 13px;
+    }
+
+    .profile-picture-settings {
+        padding: 12px;
     }
 
 }

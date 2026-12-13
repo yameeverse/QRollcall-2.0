@@ -534,27 +534,39 @@
 
 
 /* ========================================
-   RESPONSIVE
+   RESPONSIVE DESIGN
 ======================================== */
 
 @media (max-width: 760px) {
 
+    /* PROFILE HEADING */
+
     .profile-page-heading {
         align-items: flex-start;
         flex-direction: column;
+        gap: 12px;
     }
+
+    .profile-page-heading h2 {
+        font-size: 23px;
+    }
+
+    /* MAIN PROFILE CARD */
 
     .student-profile-card {
         padding: 20px;
     }
 
+    /* PROFILE HEADER */
+
     .student-profile-header {
-        gap: 15px;
+        align-items: center;
+        gap: 16px;
     }
 
     .student-profile-avatar {
-        width: 82px;
-        height: 82px;
+        width: 85px;
+        height: 85px;
         font-size: 28px;
     }
 
@@ -562,48 +574,219 @@
         font-size: 19px;
     }
 
+    .student-profile-name p {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    /* PROFILE INFORMATION */
+
+    .profile-information-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .profile-information-item {
+        padding: 13px;
+    }
+
+    /* EDIT PROFILE */
+
+    .profile-information-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .edit-profile-btn {
+        margin-left: 0;
+    }
+
 }
 
 @media (max-width: 520px) {
 
-    .profile-information-grid {
-        grid-template-columns: 1fr;
+    /* PROFILE HEADING */
+
+    .profile-page-heading h2 {
+        font-size: 21px;
     }
 
+    .profile-page-heading p {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* MAIN PROFILE CARD */
+
+    .student-profile-card {
+        padding: 15px;
+        border-radius: 11px;
+    }
+
+    /* PROFILE HEADER */
+
+    .student-profile-header {
+        align-items: center;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding-bottom: 20px;
+    }
+
+    .student-profile-avatar {
+        width: 90px;
+        height: 90px;
+        font-size: 30px;
+    }
+
+    .student-profile-name h2 {
+        font-size: 19px;
+    }
+
+    .student-profile-name p {
+        font-size: 11px;
+    }
+
+    /* PROFILE PICTURE SETTINGS */
+
     .profile-picture-settings {
-        padding: 16px;
+        padding: 15px;
+    }
+
+    .profile-picture-heading h3 {
+        font-size: 14px;
+    }
+
+    .profile-picture-heading p {
+        font-size: 10px;
+        line-height: 1.5;
     }
 
     .profile-picture-controls {
         align-items: stretch;
         flex-direction: column;
+        gap: 9px;
     }
 
     .choose-picture-btn,
-    .upload-picture-btn,
+    .upload-picture-btn {
+        width: 100%;
+        min-height: 42px;
+    }
+
     .remove-picture-btn {
         width: 100%;
+        margin-top: 10px;
     }
 
-    .student-profile-header {
-        align-items: flex-start;
+    /* PROFILE INFORMATION */
+
+    .profile-information-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .profile-information-item {
+        padding: 13px 14px;
+    }
+
+    .profile-information-item span {
+        font-size: 10px;
+    }
+
+    .profile-information-item strong {
+        font-size: 12px;
+    }
+
+    .profile-section-heading h3 {
+        font-size: 15px;
+    }
+
+    .profile-section-heading p {
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    /* EDIT PROFILE BUTTON */
+
+    .profile-information-header {
         flex-direction: column;
+        align-items: stretch;
     }
 
-    .topbar-profile img,
-    .topbar-profile .profile-placeholder {
-        width: 34px;
-        height: 34px;
+    .edit-profile-btn {
+        width: 100%;
+        margin-left: 0;
     }
+
+    /* EDIT ACTIONS */
 
     .profile-edit-actions {
-        align-items: stretch;
         flex-direction: column-reverse;
+        align-items: stretch;
     }
 
     .save-profile-btn,
     .cancel-edit-btn {
         width: 100%;
+        min-height: 42px;
+    }
+
+    /* PROFILE NOTE */
+
+    .profile-note {
+        align-items: flex-start;
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .profile-note p {
+        font-size: 10px;
+    }
+
+    /* TOPBAR PROFILE */
+
+    .topbar-profile {
+        gap: 0;
+    }
+
+    .topbar-profile img,
+    .topbar-profile .profile-placeholder {
+        width: 35px;
+        height: 35px;
+    }
+
+    .profile-details {
+        display: none;
+    }
+
+    /* FLASH MESSAGES */
+
+    .profile-flash {
+        padding: 11px 12px;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .student-profile-card {
+        padding: 12px;
+    }
+
+    .profile-picture-settings {
+        padding: 12px;
+    }
+
+    .student-profile-name h2 {
+        font-size: 17px;
+    }
+
+    .profile-information-item {
+        padding: 11px;
     }
 
 }

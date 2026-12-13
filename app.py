@@ -275,8 +275,18 @@ def signup():
 
             connection.commit()
 
-            flash("Account created successfully. You can now sign in.", "success")
-            return redirect(url_for("login"))
+            # AUTOMATICALLY LOG IN THE NEW USER
+            new_user_id = connection.execute(
+                "SELECT id FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()["id"]
+
+            session.clear()
+            session["user_id"] = new_user_id
+            session["role"] = role
+            session["name"] = first_name
+
+            return redirect(url_for("dashboard"))
 
         except sqlite3.IntegrityError:
             flash("That email or identification number is already registered.", "error")
