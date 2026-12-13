@@ -69,7 +69,9 @@ body {
     transition: transform 0.25s ease;
 }
 
-/* BRAND */
+/* ========================================
+   BRAND - MATCHING PROFESSOR PORTAL
+======================================== */
 
 .logo {
     display: flex;
@@ -97,12 +99,12 @@ body {
 
     object-fit: contain;
 
-    background: var(--cream);
+    background: #F8F8EF;
     border-radius: 11px;
 }
 
 .logo-dot {
-    color: var(--yellow);
+    color: #F2D45C;
 }
 
 /* SIDEBAR LABEL */
