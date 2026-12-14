@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,8 +16,12 @@
 
         <header class="topbar">
 
+            <a href="{{ url_for('stud_dashboard') }}" class="back-button">
+                &#8592; Back
+            </a>
 
             <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall Logo">
+
         </header>
 
         <main class="join-card">
