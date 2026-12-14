@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+~<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -14,16 +13,22 @@
 
     <div class="container">
 
+        <!-- TOPBAR -->
         <header class="topbar">
 
             <a href="{{ url_for('stud_dashboard') }}" class="back-button">
-                &#8592; Back
+                <span>&#8592;</span>
+                Back
             </a>
 
-            <img src="{{ url_for('static', filename='images/qrollcall_logo.png') }}" alt="QRollCall Logo">
+            <img
+                src="{{ url_for('static', filename='images/qrollcall_logo.png') }}"
+                alt="QRollCall Logo"
+            >
 
         </header>
 
+        <!-- MAIN CONTENT -->
         <main class="join-card">
 
             <div class="join-icon">+</div>
@@ -37,6 +42,7 @@
                 to enroll in your class.
             </p>
 
+            <!-- FLASH MESSAGES -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     <div class="messages">
@@ -49,7 +55,10 @@
                 {% endif %}
             {% endwith %}
 
-            <form method="POST" action="{{ url_for('stud_join_class') }}" id="joinClassForm">
+            <!-- JOIN CLASS FORM -->
+            <form method="POST"
+                  action="{{ url_for('stud_join_class') }}"
+                  id="joinClassForm">
 
                 <div class="form-group">
                     <label for="class_code">Class Code</label>
@@ -71,6 +80,7 @@
 
             </form>
 
+            <!-- HELP NOTE -->
             <div class="help-note">
                 <span>ⓘ</span>
                 <p>
@@ -81,12 +91,14 @@
 
         </main>
 
+        <!-- FOOTER -->
         <footer>
             © 2026 QRollCall. All rights reserved.
         </footer>
 
     </div>
 
+    <!-- JAVASCRIPT -->
     <script src="{{ url_for('static', filename='js/stud_join_class.js') }}"></script>
 
 </body>
