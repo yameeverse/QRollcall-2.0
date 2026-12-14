@@ -237,13 +237,8 @@
                 <div class="profile-picture-settings">
 
                     <div class="profile-picture-heading">
-
-                        <div>
-                            <span class="section-eyebrow">PROFILE SETTINGS</span>
-                            <h3>Profile Picture</h3>
-                            <p>Upload a photo to personalize your professor account.</p>
-                        </div>
-
+                        <h3>Profile Picture</h3>
+                        <p>Choose a photo to personalize your professor account.</p>
                     </div>
 
                     <form
@@ -257,7 +252,7 @@
 
                             <label for="profilePictureInput" class="choose-picture-btn">
                                 <i class="fa-solid fa-image"></i>
-                                Choose Photo
+                                Choose Profile Photo
                             </label>
 
                             <input
@@ -268,11 +263,6 @@
                                 hidden
                             >
 
-                            <button type="submit" class="upload-picture-btn">
-                                <i class="fa-solid fa-upload"></i>
-                                Upload / Change Photo
-                            </button>
-
                         </div>
 
                         <p class="profile-picture-hint" id="selectedFileName">
@@ -280,23 +270,6 @@
                         </p>
 
                     </form>
-
-                    {% if user["profile_picture"] %}
-
-                        <form
-                            action="{{ url_for('remove_profile_picture') }}"
-                            method="POST"
-                            id="removeProfilePictureForm"
-                        >
-
-                            <button type="submit" class="remove-picture-btn">
-                                <i class="fa-solid fa-trash"></i>
-                                Remove Profile Picture
-                            </button>
-
-                        </form>
-
-                    {% endif %}
 
                 </div>
 

@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ========================================
-    // PROFILE PICTURE PREVIEW
+    // PROFILE PICTURE PREVIEW AND UPLOAD
     // ========================================
 
     const profilePictureInput = document.getElementById("profilePictureInput");
@@ -223,54 +223,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     profileInitial.style.display = "none";
                 }
 
+                // Automatically upload the selected image
+                if (profilePictureForm) {
+                    profilePictureForm.submit();
+                }
+
             };
 
             reader.readAsDataURL(file);
-
-        });
-
-    }
-
-
-    // ========================================
-    // PROFILE PICTURE FORM
-    // ========================================
-
-    if (profilePictureForm) {
-
-        profilePictureForm.addEventListener("submit", function (event) {
-
-            if (!profilePictureInput || !profilePictureInput.files.length) {
-
-                event.preventDefault();
-
-                alert("Please choose a profile picture first.");
-
-            }
-
-        });
-
-    }
-
-
-    // ========================================
-    // REMOVE PROFILE PICTURE
-    // ========================================
-
-    const removeProfilePictureForm =
-        document.getElementById("removeProfilePictureForm");
-
-    if (removeProfilePictureForm) {
-
-        removeProfilePictureForm.addEventListener("submit", function (event) {
-
-            const confirmed = confirm(
-                "Are you sure you want to remove your profile picture?"
-            );
-
-            if (!confirmed) {
-                event.preventDefault();
-            }
 
         });
 
